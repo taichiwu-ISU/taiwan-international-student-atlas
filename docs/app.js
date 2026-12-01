@@ -450,21 +450,28 @@ function loadEnrollment() {
 async function openDepartment(row) {
   const revision = ++departmentRequest;
   const year = state.year;
+  const country = state.country;
+  const countryName = catalog.countries[country] ?? country;
   const isNew = modeIsNew();
+  const allSources = $('department-all-sources');
   const context = [
     row.subtitle, year + ' 學年度', modes[state.mode].label,
     catalog.identities[state.kind], catalog.domains[state.domain], catalog.levels[state.level],
-    programFilterLabels[state.programs], emiScope()
+    programFilterLabels[state.programs], emiScope(), countryName && !isNew ? '總表來源地：' + countryName : ''
   ];
   const departmentRows = isNew ? [] : filterRows(
     records[year].students.filter(student => groupKeys.departments(student) === row.key),
     { country: '', year }
   );
-  const sources = aggregate(departmentRows, 'countries');
   $('department-dialog-title').textContent = row.label;
   $('department-dialog-context').textContent = context.filter(Boolean).join(' · ');
-  $('department-total-label').textContent = isNew ? '新生實際註冊' : '境外學位生';
-  $('department-total-value').textContent = number.format(isNew ? row.n : sum(departmentRows)) + ' 人';
+  $('department-total-label').textContent = isNew ? '新生實際註冊'
+    : countryName ? '境外學位生（' + countryName + '）' : '境外學位生';
+  $('department-total-value').textContent = number.format(row.n) + ' 人';
+  $('department-source-toggle').hidden = isNew || !country;
+  allSources.checked = false;
+  allSources.disabled = true;
+  allSources.onchange = null;
 
   $('department-sources').hidden = true;
   $('department-sources-body').replaceChildren();
@@ -507,20 +514,33 @@ async function openDepartment(row) {
     // Keep the existing foreign-source detail available if the extra dataset fails.
   }
   if (revision !== departmentRequest || !$('department-dialog').open) return;
-  sources.push({ label: '本地生', n: local });
-  $('department-sources-body').replaceChildren(...sources.map(source => {
-    const entry = element('tr');
-    entry.append(element('td', '', source.label),
-      element('td', 'numeric', source.n == null ? '—' : number.format(source.n)),
-      element('td', 'numeric', source.n == null || !total || source.n > total ? '—' : percentage(source.n, total)));
-    return entry;
-  }));
-  $('department-sources').hidden = false;
-  const sourceScope = '各來源地人數依所選科系及其餘查詢條件顯示，涵蓋所有來源地。';
-  $('department-sources-note').textContent = local == null
-    ? '兩份資料無法完整對應，本地生及比例顯示「—」。' + sourceScope
-    : '本地生以同一系所或班別的正式學籍在學總人數（' + number.format(total) + ' 人）扣除全部境外學位生推算。各列以該在學總人數為分母，比例可能未合計為 100%。' + sourceScope
-      + (multipleSourceNames ? ' 本地生計算已納入同系所的其他原始名稱紀錄。' : '');
+
+  function renderSources() {
+    const selectedCountry = allSources.checked ? '' : country;
+    const shownRows = selectedCountry ? departmentRows.filter(student => student[1] === selectedCountry) : departmentRows;
+    const sources = aggregate(shownRows, 'countries');
+    const shownScope = selectedCountry ? countryName : '所有來源地';
+    $('department-total-label').textContent = country ? '境外學位生（' + shownScope + '）' : '境外學位生';
+    $('department-total-value').textContent = number.format(sum(shownRows)) + ' 人';
+    sources.push({ label: '本地生', n: local });
+    $('department-sources-body').replaceChildren(...sources.map(source => {
+      const entry = element('tr');
+      entry.append(element('td', '', source.label),
+        element('td', 'numeric', source.n == null ? '—' : number.format(source.n)),
+        element('td', 'numeric', source.n == null || !total || source.n > total ? '—' : percentage(source.n, total)));
+      return entry;
+    }));
+    $('department-sources').hidden = false;
+    const sourceScope = selectedCountry ? '境外學位生人數沿用總表的來源地及其他篩選。'
+      : '境外學位生人數涵蓋所有來源地，並沿用其他篩選。';
+    $('department-sources-note').textContent = local == null
+      ? sourceScope + '兩份資料無法完整對應，本地生及比例顯示「—」。'
+      : sourceScope + '本地生以同一系所或班別的正式學籍在學總人數（' + number.format(total) + ' 人）扣除全部境外學位生推算。各列以該在學總人數為分母，比例可能未合計為 100%。'
+        + (multipleSourceNames ? ' 本地生計算已納入同系所的其他原始名稱紀錄。' : '');
+  }
+  allSources.disabled = false;
+  allSources.onchange = renderSources;
+  renderSources();
 }
 
 function detailIdentityColumns() {

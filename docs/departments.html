@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="查詢臺灣大專校院各科系歷年境外學位生人數與來源地明細。">
+  <meta name="theme-color" content="#0b2248">
+  <title>科系趨勢｜境外學生觀測站</title>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./compare.css?v=5">
+  <link rel="stylesheet" href="./share.css?v=5">
+  <link rel="stylesheet" href="./departments.css?v=7">
+  <script defer src="./share-gate.js?v=9"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至主要內容</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./index.html#main">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>境外學生觀測站<small>臺灣大專校院</small></span>
+      </a>
+      <nav aria-label="頁面導覽">
+        <a class="nav-link" href="./index.html#main"><span aria-hidden="true">▦</span>查詢總覽</a>
+        <a class="nav-link" href="./compare.html"><span aria-hidden="true">⇄</span>校際比較</a>
+        <a class="nav-link" href="./health.html"><span aria-hidden="true">◈</span>招生健檢</a>
+        <a class="nav-link" href="./groups.html"><span aria-hidden="true">◫</span>群體比較</a>
+        <a class="nav-link" href="#main" aria-current="page"><span aria-hidden="true">▥</span>科系趨勢</a>
+        <a class="nav-link" href="./mobility.html"><span aria-hidden="true">⇆</span>Student Mobility</a>
+        <a class="nav-link" href="./share.html"><span aria-hidden="true">◉</span>外生佔比(封鎖中)</a>
+        <a class="nav-link" href="./sources.html"><span aria-hidden="true">ⓘ</span>資料說明</a>
+        <a class="nav-link" href="./system.html"><span aria-hidden="true">▤</span>系統說明</a>
+        <a class="nav-link" href="./author.html"><span aria-hidden="true">◎</span>作者資訊</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-author">
+          <img class="sidebar-university-logo" src="./assets/isu-logo.png" alt="義守大學 I-SHOU UNIVERSITY" width="864" height="171">
+          <span>吳岱栖</span>
+          <p>義守大學國際策略長</p>
+          <p>義守大學國際處團隊製作</p>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="topbar"><span>教育統計 <span class="slash" aria-hidden="true">/</span> 科系趨勢</span></header>
+      <dialog class="department-dialog share-gate" id="share-gate" data-page-gate="departments"
+        data-protected-id="department-protected" aria-labelledby="department-gate-title">
+        <div class="department-dialog-head"><h2 id="department-gate-title">解鎖科系趨勢</h2></div>
+        <form class="department-dialog-body" method="dialog" id="share-unlock-form">
+          <label class="select-field" for="share-passcode">請輸入密碼
+            <input id="share-passcode" type="password" autocomplete="off" autocapitalize="none"
+              spellcheck="false" required autofocus aria-describedby="share-gate-status">
+          </label>
+          <div class="share-passcode-tools">
+            <label class="share-passcode-visibility"><input id="share-show-passcode" type="checkbox" aria-controls="share-passcode">顯示密碼</label>
+          </div>
+          <p class="share-gate-status" id="share-gate-status" role="status"></p>
+          <div class="share-gate-actions">
+            <button type="submit" class="share-unlock-button">解鎖</button>
+            <a href="./index.html#main">返回查詢總覽</a>
+          </div>
+        </form>
+      </dialog>
+      <noscript><p class="body">請啟用 JavaScript 以解鎖科系趨勢。</p></noscript>
+      <div class="body compare departments" id="department-protected" hidden>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="orbits" aria-hidden="true"></div>
+          <div class="hero-content">
+            <h1 id="page-title">科系趨勢</h1>
+            <p class="hero-description">選擇各校科系，比較台灣生與境外學位生的歷年在學人數。</p>
+          </div>
+        </section>
+
+        <section class="panel filters department-filters" aria-labelledby="department-filters-title">
+          <h2 id="department-filters-title">查詢條件</h2>
+          <div class="department-filter-grid">
+            <label class="select-field">學生身分<select id="department-identity"></select></label>
+            <div class="picker-field"><span id="department-country-label">來源地</span><div id="department-country-picker"></div></div>
+            <label class="select-field">學制<select id="department-level"></select></label>
+            <label class="select-field">授課語言<select id="department-language"></select></label>
+          </div>
+          <p class="department-note" id="department-method"></p>
+          <button class="department-reset-language" type="button" id="department-reset-language" hidden>改查所有授課語言</button>
+        </section>
+
+        <section class="panel compare-panel department-compare-controls" aria-labelledby="department-compare-title">
+          <div class="panel-head"><h2 id="department-compare-title">跨校科系比較</h2></div>
+          <div class="department-compare-fields">
+            <div class="picker-field"><span id="department-school-label">學校</span><div id="department-school-picker"></div></div>
+            <div class="picker-field" id="department-program-field" hidden><span id="department-program-label">科系</span><div id="department-program-picker"></div></div>
+            <button type="button" class="share-unlock-button" id="department-add-program" disabled>加入比較</button>
+          </div>
+          <div class="department-programs" id="department-programs"></div>
+          <p class="department-note" id="department-compare-status" role="status"></p>
+        </section>
+        <p id="department-status" class="department-status" role="status"></p>
+        <div id="department-error" class="error" role="alert" hidden>
+          歷年資料載入失敗。<button type="button" id="department-retry">重新載入</button>
+        </div>
+
+        <div id="department-results" hidden>
+          <div class="metrics department-metrics" id="department-metrics" aria-label="最新可查學年度人數"></div>
+          <section class="panel compare-panel" aria-labelledby="department-trend-title">
+            <div class="panel-head">
+              <h2 id="department-trend-title">歷年在學人數</h2>
+              <span class="unit">單位：人</span>
+            </div>
+            <div class="compare-legend" id="department-legend"></div>
+            <div id="department-chart"></div>
+          </section>
+          <section class="panel compare-panel" aria-labelledby="department-table-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="department-table-title">在學人數明細</h2>
+                <p id="department-detail-total" role="status"></p>
+              </div>
+            </div>
+            <p id="department-detail-empty" class="empty" hidden></p>
+            <div class="table-scroll" id="department-table" role="region" tabindex="0"
+              aria-labelledby="department-table-title" aria-describedby="department-detail-note"></div>
+            <p class="department-note" id="department-detail-note"></p>
+            <div class="pagination department-pagination" id="department-pagination" hidden>
+              <span id="department-page-status" role="status"></span>
+              <div>
+                <button type="button" id="department-previous">上一頁</button>
+                <button type="button" id="department-next">下一頁</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>
