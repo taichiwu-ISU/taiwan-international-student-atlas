@@ -10,7 +10,7 @@
   <script defer src="./data/catalog.js?v=2"></script>
   <script defer src="./data/emi.js"></script>
   <script defer src="./student-site.js?v=2"></script>
-  <script defer src="./app.js?v=7"></script>
+  <script defer src="./app.js?v=8"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主要內容</a>
@@ -116,7 +116,7 @@
             <section class="panel ranking" aria-labelledby="rank-title">
               <div class="panel-head">
                 <div><h2 id="rank-title">主要來源地</h2><p id="rank-caption">依目前篩選條件排序</p></div>
-                <span class="unit">前 5 名</span>
+                <span class="unit" id="rank-limit">前 5 名</span>
               </div>
               <div id="rank"></div>
             </section>

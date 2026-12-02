@@ -381,11 +381,13 @@ function renderRanking() {
     domains: '主要學科領域', identities: '主要非學位生類別'
   };
   $('rank-title').textContent = titles[group];
+  const limit = group === 'schools' ? 10 : 5;
+  $('rank-limit').textContent = `前 ${limit} 名`;
   if (missingEmiYear()) {
     empty($('rank'), '此學年度缺少全英語授課資料。');
     return;
   }
-  const ranking = aggregate(currentRows, group).filter(row => row.n && row.key !== '9999').slice(0, 5);
+  const ranking = aggregate(currentRows, group).filter(row => row.n && row.key !== '9999').slice(0, limit);
   if (!ranking.length) {
     empty($('rank'), '目前條件沒有可列入排名的資料');
     return;
