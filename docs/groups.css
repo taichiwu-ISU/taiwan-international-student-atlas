@@ -14,6 +14,8 @@
 .cohort-trend-legend { font-size: .875rem; }
 .cohort-trend-legend i { background: var(--series-color); }
 #cohort-trend-chart { margin-top: 26px; }
+#cohort-trend-chart .trend-chart { --cohort-plot-height: clamp(180px, 24vw, 220px); min-height: calc(var(--cohort-plot-height) + 21px); }
+#cohort-trend-chart :is(.axis, .plot) { height: var(--cohort-plot-height); }
 .cohort-trend-bars { display: flex; position: absolute; inset: 0; align-items: flex-end; justify-content: center; gap: 3px; }
 .plot .cohort-trend-bars .bar { width: 33%; background: var(--series-color); }
 .plot button:is([aria-pressed="true"], :hover, :focus-visible) .cohort-trend-bars .bar { background: var(--series-active); }
