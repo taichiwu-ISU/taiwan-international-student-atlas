@@ -392,11 +392,16 @@ function renderRanking() {
     empty($('rank'), '目前條件沒有可列入排名的資料');
     return;
   }
-  const rank = element('ol', 'rank-list');
-  for (const item of ranking) {
+  const rank = element('ol', 'rank-list rank-list--podium');
+  for (const [index, item] of ranking.entries()) {
     const apply = drill(group, item.key);
     const wrapper = apply ? button('', apply) : element('div', 'rank-item');
-    wrapper.append(element('span', '', item.label), element('strong', '', number.format(item.n)));
+    const badge = element('span', 'rank-badge');
+    const position = index + 1;
+    const numeral = element('span', 'rank-badge-number', String(position));
+    numeral.setAttribute('aria-hidden', 'true');
+    badge.append(element('span', 'visually-hidden', '第 ' + position + ' 名'), numeral);
+    wrapper.append(badge, element('span', 'rank-name', item.label), element('strong', '', number.format(item.n)));
     const track = element('span', 'rank-track');
     track.setAttribute('aria-hidden', 'true');
     const fill = element('i');
